@@ -12,22 +12,21 @@
 ## Colab — Blender headless (Cycles GPU)
 
 - `colab_blender.py` : télécharge et installe la dernière version 4.5 LTS de Blender (archive officielle
-  linux-x64, ~380 Mo) dans `/content/kibo/blender`, puis lance le rendu. Mesuré sur Colab T4 :
-  téléchargement + extraction 30 s, Blender 4.5.18 LTS, moteur Cycles sur GPU **OptiX** (repli CUDA).
+  linux-x64, ~380 Mo) dans `/content/kibo/blender`, puis lance le rendu (Cycles GPU OptiX, repli CUDA).
 - `blender_pushin.py` : scène 2.5D — image 9:16 sur un plan émissif, caméra en push-in (zoom ×1,28),
   particules de pollen dorées (sphères émissives animées), halo Fog Glow au compositing.
+- Image d'entrée du test : `p01_s.png` du dataset Kaggle (plan 1, seed 6165), copiée en `input.jpg`
+  (540×945, qualité 88) dans `/content/kibo/blender/`.
 - Usage : envoyer `blender_pushin.py` à côté de `colab_blender.py`, puis
   `python /content/kibo/colab_blender.py --image /content/kibo/blender/input.jpg --frames 24 --res 360x640 --samples 24`.
 - Sortie : `/content/kibo/blender/kibo_pushin.mp4` (H.264, 24 i/s) et `render.log`.
-- Mesures T4 (360×640, 24 pas, débruitage) : ~5,5 s par image, 24 images en 132 s (Blender déjà installé).
-  Prévoir ~4× pour du 512×896 (~20 s/image, 81 images ≈ 27 min) et plus pour des scènes 3D lourdes.
-- Limite : EEVEE n'est pas testé (rendu headless non garanti) ; le test porte sur une image fixe (2.5D),
-  pas sur un personnage 3D animé.
+- Mesures T4, réglages et limites : voir `results/pilot/README.md` (§3).
 
 ## Kaggle — vidéo (LTX-2.5)
 
 - Dataset public `icomlab/kibo-bundle` : `jobs.json`, images clés à la racine (`p01_s.png`, `p01_e.png`),
-  `docs/` (scénario, `ep01_shots.json`) et `results/` (images du pilote look, test Blender, vidéos).
+  `docs/` (scénario, `ep01_shots.json`) et `results/` (images du pilote look, test Blender, vidéo du
+  pilote plan 1 ajoutée quand le noyau a fini).
 - Noyau script `icomlab/kibo-pilot` (T4×2, `machine_shape: NvidiaTeslaT4`) : `kaggle_pilot.py`.
   Adapté du notebook WanGP-Kaggle (MIT) : WanGP commit `394a418b`, profil `RTX_20`, uv.
 - `kaggle_pilot.py` cherche `jobs.json` sous `/kaggle/input` et résout chaque image par son nom :
