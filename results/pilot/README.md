@@ -17,22 +17,40 @@ les yeux sortent cyan ou sombres au lieu d'ambre, et les prompts « surprise » 
 Pistes : prompts ≤ 77 tokens, négatifs `human, baby, crown`, plusieurs seeds, ou un modèle à meilleure
 adhérence (Flux) pour les images clés de production.
 
-## 2. Plan 1 — Kaggle T4×2 (noyau v3 Layout to Render, en file d'attente)
+## 2. Plan 1 — Kaggle T4×2 : LTX-2.5 Layout to Render (fait le 28/12)
 
-- Dataset `icomlab/kibo-bundle` **v5** (36 fichiers) : `jobs.json` (tâche `ltx2_25_22B_layout_to_render`),
-  `l2r/` (`p01_layout.mp4`, `p01_frame1.png`, `p01_look.png`), `p01_s.png`, `p01_e.png`, `docs/`, `results/`.
-- Noyau `icomlab/kibo-pilot` : `pipeline/kaggle_pilot.py` (WanGP 24.01, IC-LoRA Layout-to-Render 1,0,
-  2 phases, 512×896, 81 images, 24 i/s, 8 pas, seed 6165 ; `video_guide` = playblast,
-  `image_refs` = [`p01_look.png`]).
+- Dataset `icomlab/kibo-bundle` **v6** : `jobs.json` (tâche `ltx2_25_22B_layout_to_render`), `l2r/`
+  (`p01_layout.mp4`, `p01_frame1.png`, `p01_look.png`), `p01_s.png`, `p01_e.png`, `docs/`, `results/`.
+- Noyau `icomlab/kibo-pilot` (T4×2), script `pipeline/kaggle_pilot.py` : WanGP 24.01, IC-LoRA
+  Layout-to-Render 1,0, 2 phases, 512×896, 81 images, 24 i/s, 8 pas (CFG 1), seed 6165 ;
+  `video_guide` = playblast, `image_refs` = [`p01_look.png`].
 - Historique : v1 poussée le 28/12 à 14:53 UTC → erreur au démarrage (dataset v2 sans dossier `img/` :
-  `dir_mode="skip"` de l'API Kaggle ignore les dossiers). Dataset v3 (images à la racine, `dir_mode="zip"`),
-  noyau v2 (SE distilled, ancrage début + fin) poussé vers 17:00 UTC, resté QUEUED sans jamais tourner.
-  Remplacé le 28/12 vers 18:22 UTC par la **v3 Layout to Render** (dataset v5) : toujours QUEUED au dernier
-  contrôle (18:32 UTC). La version courante de `kaggle_pilot.py` sur GitHub (erreur si 0 clip, `model_type`
-  obligatoire) n'a pas pu être poussée : Kaggle refuse une nouvelle version (« Maximum batch GPU session
-  count of 2 reached »).
-- Sortie attendue : `/kaggle/working/out/p01_l2r.mp4` (512×896, 81 images, 24 i/s). Aucune vidéo `p01*.mp4`
-  produite à ce stade.
+  `dir_mode="skip"` de l'API Kaggle ignore les dossiers). Dataset v3 (`dir_mode="zip"`), noyau v2 (SE
+  distilled) poussé vers 17:00 UTC, resté QUEUED sans jamais tourner. Noyau v3 Layout to Render poussé vers
+  18:22 UTC (dataset v5). **v4** (`kaggle_pilot.py` courant : `model_type` obligatoire, erreur si 0 clip)
+  poussée à 18:54 UTC → QUEUED 69 min → RUNNING de 20:03:14 à ~20:14:40 UTC → **COMPLETE**.
+- Mesures (journal `results/pilot/l2r/kibo-pilot.log`, temps depuis le début du script) : clone +
+  installation WanGP 139 s ; essai à blanc validé (1/1 tâche) ; chargement du modèle LTX-2.5 22B distilled
+  int8 (`int8_convrot`) ~236 s puis de l'IC-LoRA ; encodage du prompt 3,5 s ; **dénoisage phase 1 (8 pas)
+  2 min 54 s** ; **phase 2 (3 pas) ~1 min 25 s** ; décodage VAE ~10 s ; audio ~4 s ; sauvegarde ;
+  **file WanGP 1/1 en 8 min 44 s**, script 690 s (~11,5 min en tout). 2× Tesla T4, attention Sage, profil
+  mémoire MMGP 4 (LowRAM_LowVRAM).
+- **Résultat** `results/pilot/l2r/p01_l2r.mp4` (dataset) : **H.264, 512×896, 24 i/s, 81 images, 3,375 s,
+  yuv420p, 7,19 Mb/s, 3 092 431 o** + piste AAC stéréo 48 kHz très faible (moyenne −34,2 dB, quasi muette).
+  Vérifié avec `ffprobe` (81 images comptées). Images 1 et 81 : `p01_l2r_frame1.png`, `p01_l2r_frame81.png` ;
+  planche 9 images (1, 11, 21, 31, 41, 51, 61, 71, 81) : `contact_l2r.jpg`.
+- Contenu vu : Kibo blanc perle à liserés dorés, visière noire à deux yeux cyan/vert, cœur doré émeraude,
+  fleur lumineuse turquoise à gauche, Lumi verte à ailes sur l'épaule droite, mousse et pâquerettes, fond
+  bokeh violet/cyan ; antenne qui monte ; éternuement de Lumi vers l'image 41 (gerbe dorée sur la visière) ;
+  billes de pollen dorées devant/autour de la visière des images 51 à 81 ; push-in net (sommet de l'antenne
+  de ~22 % à ~10 % de la hauteur de l'image). Le plan suit le playblast (placement, action, push-in) et
+  reprend l'image d'apparence.
+- Écarts constatés : look néon/glow (turquoise, vert, violet) au lieu de la lumière dorée islandboyjuju ;
+  yeux cyan/vert au lieu d'ambre ; Lumi réduite à une boule verte lumineuse (ailes, antenne) ; le pollen
+  forme des billes dorées collées à la visière plutôt qu'un nuage fin ; peu de mouvement entre les images
+  51 et 81 (hors caméra) ; piste audio quasi muette (à refaire en post).
+- Décision : 512×896 validé pour le pilote (rendu propre, mais néon). Pour la production : image d'apparence
+  à refaire avec un look plus doré ; tester 1088×1920 avec passe 2 tuilée (`~`) pour la netteté.
 
 ## 3. Test Blender headless — Colab T4 (Cycles GPU)
 
@@ -75,5 +93,6 @@ Méthode de la vidéo (Doug Hogan) : playblast gris 3D → image 1 restylée («
 - Limites : le restyle SDXL + LoRA Pixar tire vers le néon, avec des yeux cyan-vert (pas la lumière dorée
   islandboyjuju ni les yeux ambre) : l'image d'apparence contredit en partie le prompt du job ; la passe 1
   du job tourne à 256×448 (la vidéo utilise 960×544 → 1920×1088), d'où un risque de manque de détail.
-  À vérifier sur le clip ; sinon relancer en 1088×1920 avec passe 2 tuilée (`~`).
+  Vérifié sur le clip (§2) : le rendu reprend ce look néon avec yeux cyan/vert ; pour la suite, refaire
+  l'image d'apparence plus dorée, ou tester 1088×1920 avec passe 2 tuilée (`~`).
 - Runtime Colab supprimé après récupération ; résultats dans le dataset, code sur GitHub.
