@@ -5,23 +5,22 @@ Style et recette : islandboyjuju (drôle, émouvant, suspense, attachant). Zéro
 
 **Épisode 1 « DERNIÈRE ÉTINCELLE »** : 16 plans, 1488 images = 62,00 s à 24 i/s.
 
-## Contenu
+## Où est quoi
 
-| Dossier | Contenu |
+| Emplacement | Contenu |
 | :--- | :--- |
-| `docs/` | Bible Kibo/Lumi, scénario et script des 16 plans (Gemini Helium High via Antigravity CLI), brief, `ep01_shots.json` (prompts image début + fin + vidéo, données machine) |
-| `pipeline/` | Scripts Colab (images) et Kaggle (vidéo LTX-2.5), voir `pipeline/README.md` |
-| `results/pilot/` | Résultats des pilotes : look Kibo + Lumi (Colab), plan 1 (Kaggle) |
+| GitHub `docs/` | `PLAN_EP01.md` (faisabilité LTX-2.5 sur Colab + Kaggle, chaîne, budget), `EP01_BRIEF_GEMINI.md` (brief envoyé à Gemini) |
+| GitHub `pipeline/` | `colab_look.py` (images, Colab T4 : SDXL + LoRA Pixar), `kaggle_pilot.py` (vidéo LTX-2.5, Kaggle T4×2), `README.md` |
+| GitHub `results/pilot/` | Notes des pilotes (look Colab, plan 1 Kaggle) |
+| Kaggle `icomlab/kibo-bundle` (public) | `docs/EP01_SCENARIO_SCRIPT.md` (scénario complet), `docs/ep01_shots.json` (16 plans, prompts), images clés, images du pilote look, vidéo du pilote plan 1 |
 
-## Fichiers
+Liens : dataset https://www.kaggle.com/datasets/icomlab/kibo-bundle · noyau https://www.kaggle.com/code/icomlab/kibo-pilot
 
-- `docs/PLAN_EP01.md` — faisabilité de la méthode LTX-2.5 (vidéo a-nID13pasg) sur Colab + Kaggle gratuits, chaîne, budget, risques.
-- `docs/EP01_SCENARIO_SCRIPT.md` — bible, scénario, script plan par plan, textes de publication.
-- `docs/EP01_BRIEF_GEMINI.md` — brief envoyé à Gemini.
-- `docs/ep01_shots.json` — 16 plans : images, durée, émotion, prompts anglais (début, fin, vidéo).
+Les deux gros fichiers texte (scénario 54 Ko, `ep01_shots.json` 52 Ko) sont stockés dans le dataset Kaggle :
+trop volumineux pour l'API GitHub utilisée ici.
 
 ## Pipeline en bref
 
-1. **Colab T4** : look et images clés (SDXL base + LoRA Pixar).
+1. **Colab T4** : look et images clés (SDXL base fp16 + LoRA `animte/pixar-sdxl-lora`, 768×1344, 28 pas).
 2. **Kaggle T4×2** : prises LTX-2.5 (WanGP 24.01, `ltx2_25_22B_distilled`, 512×896, 8 pas, ancrage début + fin).
 3. Upscale IA puis montage 1080×1920 (Colab / local), QA, livraison.
