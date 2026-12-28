@@ -28,13 +28,14 @@ adhérence (Flux) pour les images clés de production.
   `dir_mode="skip"` de l'API Kaggle ignore les dossiers). Dataset v3 (`dir_mode="zip"`), noyau v2 (SE
   distilled) poussé vers 17:00 UTC, resté QUEUED sans jamais tourner. Noyau v3 Layout to Render poussé vers
   18:22 UTC (dataset v5). **v4** (`kaggle_pilot.py` courant : `model_type` obligatoire, erreur si 0 clip)
-  poussée à 18:54 UTC → QUEUED 69 min → RUNNING de 20:03:14 à ~20:14:40 UTC → **COMPLETE**.
+  poussée vers 18:54 UTC → file d'attente ~68 min → démarrage 20:02:40 UTC (vu RUNNING à 20:03:14) →
+  **COMPLETE** constaté à 20:14:43 UTC (~11,5 min de script).
 - Mesures (journal `results/pilot/l2r/kibo-pilot.log`, temps depuis le début du script) : clone +
   installation WanGP 139 s ; essai à blanc validé (1/1 tâche) ; chargement du modèle LTX-2.5 22B distilled
-  int8 (`int8_convrot`) ~236 s puis de l'IC-LoRA ; encodage du prompt 3,5 s ; **dénoisage phase 1 (8 pas)
-  2 min 54 s** ; **phase 2 (3 pas) ~1 min 25 s** ; décodage VAE ~10 s ; audio ~4 s ; sauvegarde ;
-  **file WanGP 1/1 en 8 min 44 s**, script 690 s (~11,5 min en tout). 2× Tesla T4, attention Sage, profil
-  mémoire MMGP 4 (LowRAM_LowVRAM).
+  int8 (`int8_convrot`) ~240 s (téléchargement compris) puis de l'IC-LoRA ; encodage du prompt 3,5 s ;
+  **dénoisage phase 1 (8 pas) 2 min 54 s** ; **phase 2 (3 pas) ~1 min 25 s** ; décodage VAE ~10 s ;
+  audio ~4 s ; sauvegarde ; **file WanGP 1/1 en 8 min 44 s**, script 690 s (~11,5 min en tout). 2× Tesla T4,
+  attention Sage, profil mémoire MMGP 4 (LowRAM_LowVRAM).
 - **Résultat** `results/pilot/l2r/p01_l2r.mp4` (dataset) : **H.264, 512×896, 24 i/s, 81 images, 3,375 s,
   yuv420p, 7,19 Mb/s, 3 092 431 o** + piste AAC stéréo 48 kHz très faible (moyenne −34,2 dB, quasi muette).
   Vérifié avec `ffprobe` (81 images comptées). Images 1 et 81 : `p01_l2r_frame1.png`, `p01_l2r_frame81.png` ;
@@ -43,7 +44,7 @@ adhérence (Flux) pour les images clés de production.
   fleur lumineuse turquoise à gauche, Lumi verte à ailes sur l'épaule droite, mousse et pâquerettes, fond
   bokeh violet/cyan ; antenne qui monte ; éternuement de Lumi vers l'image 41 (gerbe dorée sur la visière) ;
   billes de pollen dorées devant/autour de la visière des images 51 à 81 ; push-in net (sommet de l'antenne
-  de ~22 % à ~10 % de la hauteur de l'image). Le plan suit le playblast (placement, action, push-in) et
+  de ~23 % à ~12 % de la hauteur de l'image). Le plan suit le playblast (placement, action, push-in) et
   reprend l'image d'apparence.
 - Écarts constatés : look néon/glow (turquoise, vert, violet) au lieu de la lumière dorée islandboyjuju ;
   yeux cyan/vert au lieu d'ambre ; Lumi réduite à une boule verte lumineuse (ailes, antenne) ; le pollen
