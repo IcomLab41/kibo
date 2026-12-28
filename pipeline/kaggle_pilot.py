@@ -1,9 +1,10 @@
-"""Kaggle script — WanGP (LTX-2.5 Distilled 22B) pour Kibo (pilote plan 1).
+"""Kaggle script — WanGP (LTX-2.5 Layout-to-Render 22B) pour Kibo (pilote plan 1).
 
 Base sur le notebook https://github.com/kayas881/WanGP-Kaggle (MIT), version 24.01.
-Entree  : dataset icomlab/kibo-bundle (jobs.json ; images a la racine, dans img/ ou dans une archive)
+Entree  : dataset icomlab/kibo-bundle (jobs.json ; medias a la racine, dans un sous-dossier ou une archive)
 Sortie  : /kaggle/working/out/<id>.mp4
-Chaque tache de jobs.json peut avoir image_start et/ou image_end (ancrages visuels).
+Chaque tache de jobs.json peut avoir son model_type et des medias : image_start, image_end,
+image_refs (liste ou chaine), video_guide (playblast de layout), video_guide2/3, video_source, image_guide.
 """
 import json
 import os
@@ -86,15 +87,25 @@ def main():
         raise RuntimeError("dataset kibo-bundle introuvable (jobs.json) ; /kaggle/input = " + ", ".join(listing))
     log(f"bundle: {bundle} ; contenu: {sorted(p.name for p in bundle.iterdir())[:12]}")
     jobs = json.loads((bundle / "jobs.json").read_text(encoding="utf-8"))
+    media_keys = ("image_start", "image_end", "image_guide", "image_refs",
+                  "video_guide", "video_guide2", "video_guide3", "video_source")
     for job in jobs:
-        for key in ("image_start", "image_end"):
+        for key in media_keys:
             raw = job.get(key)
-            if raw:
-                img = resolve_image(bundle, raw)
-                if img is None:
-                    raise RuntimeError(f"image {raw} introuvable dans le dataset {bundle}")
-                job[key] = str(img)
-                log(f"{key}: {raw} -> {img}")
+            if not raw:
+                continue
+            vals = raw if isinstance(raw, list) else [raw]
+            found = []
+            for v in vals:
+                path = resolve_image(bundle, v)
+                if path is None:
+                    raise RuntimeError(f"media {v} introuvable dans le dataset {bundle}")
+                found.append(str(path))
+                log(f"{key}: {v} -> {path}")
+            job[key] = found if isinstance(raw, list) else found[0]
+    start_model = str(jobs[0].get("model_type", START_MODEL)) if jobs else START_MODEL
+    models = sorted({str(j.get("model_type", start_model)) for j in jobs})
+    log("modeles: " + ", ".join(models))
     jobs_path = Path("/kaggle/working/jobs_final.json")
     jobs_path.write_text(json.dumps(jobs, ensure_ascii=False, indent=1), encoding="utf-8")
     log(f"{len(jobs)} taches : {[j['output_filename'] for j in jobs]}")
@@ -135,8 +146,9 @@ def main():
                 print(line.strip(), flush=True)
         if installer.wait():
             raise RuntimeError("installation WanGP en echec:\n" + "".join(messages[-40:]))
-    if not (WAN / "defaults" / f"{START_MODEL}.json").exists():
-        raise RuntimeError(f"WanGP n'a pas de modele {START_MODEL}")
+    for mt in models:
+        if not (WAN / "defaults" / f"{mt}.json").exists():
+            raise RuntimeError(f"WanGP n'a pas de modele {mt}")
     log("uv triton fix ...")
     subprocess.run(f"uv pip install -q --no-deps --python {PY} 'triton>=3.2,<3.3'", shell=True)
 
@@ -167,7 +179,7 @@ except Exception as problem:
         subprocess.run(f"uv pip install -q --no-deps --python {PY} triton==3.6.0", shell=True)
 
     settings = json.loads((WAN / "wgp_config.json").read_text())
-    settings["last_model_type"] = START_MODEL
+    settings["last_model_type"] = start_model
     settings["show_all_model_filter"], settings["model_output_filter"] = True, "all"
     settings["attention_mode"] = "sage" if fast_attention else "sdpa"
     settings["transformer_quantization"] = "int8"
