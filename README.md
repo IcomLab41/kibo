@@ -14,7 +14,7 @@ Héros : **Kibo** (petit robot blanc perle et bleu canard) et **Lumi** (fée-luc
 | :--- | :--- |
 | GitHub `README.md` | ce fichier |
 | GitHub `pipeline/kaggle_pilot.py` | lanceur Kaggle T4×2 : WanGP 24.01, `ltx2_25_22B_layout_to_render`, lit `jobs.json` du dataset, écrit `out/<id>.mp4` |
-| Kaggle `icomlab/kibo-bundle` (public) | `jobs.json`, `l2r/` (playblast + image d'apparence), `flow/` (images clés Flow du plan 1), `ref/` (4 vues de Kibo), `docs/`, `pipeline/` (scripts du playblast) |
+| Kaggle `icomlab/kibo-bundle` (public) | `jobs.json`, `l2r/` (playblast + image d'apparence), `flow/` (images clés Flow du plan 1), `ref/` (4 vues de Kibo), `docs/`, `pipeline/` (scripts du playblast), `results/` (clip du plan 1 + aperçus) |
 | Kaggle `icomlab/kibo-pilot` | noyau qui exécute `pipeline/kaggle_pilot.py` sur le dataset |
 
 `docs/` dans le dataset :
@@ -39,3 +39,5 @@ Liens : dataset https://www.kaggle.com/datasets/icomlab/kibo-bundle · noyau htt
 - `l2r/p01_layout.mp4` : playblast argile (posé, sauts de Kibo, vol de Lumi, bulles, léger travelling d'approche).
 - `l2r/p01_look.png` : image d'apparence (image clé de départ, 512×896).
 - `jobs.json` : tâche `p01_l2r` → `out/p01_l2r.mp4`.
+- `results/p01_l2r.mp4` : **rendu final du plan 1** (H.264, 512×896, 24 i/s, 89 images, 3,708 s, 5,1 Mo).
+  Noyau `icomlab/kibo-pilot` v5 : 9 min 43 s de rendu WanGP, seed 3101. Aperçus : `results/p01_l2r_f01.jpg`, `_f45.jpg`, `_f89.jpg`, `_sheet.jpg`.
