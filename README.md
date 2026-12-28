@@ -9,19 +9,23 @@ Style et recette : islandboyjuju (drôle, émouvant, suspense, attachant). Zéro
 
 | Emplacement | Contenu |
 | :--- | :--- |
-| GitHub `docs/` | `PLAN_EP01.md` (faisabilité LTX-2.5 sur Colab + Kaggle, chaîne, budget), `EP01_BRIEF_GEMINI.md` (brief envoyé à Gemini) |
-| GitHub `pipeline/` | `colab_look.py` (images, Colab T4 : SDXL + LoRA Pixar), `kaggle_pilot.py` (vidéo LTX-2.5, Kaggle T4×2), `colab_blender.py` + `blender_pushin.py` (Blender headless, Colab T4 : Cycles GPU, push-in 2.5D + particules), `README.md` |
-| GitHub `results/pilot/` | Notes des pilotes (look Colab, plan 1 Kaggle, test Blender Colab) |
-| Kaggle `icomlab/kibo-bundle` (public) | `docs/EP01_SCENARIO_SCRIPT.md` (scénario complet), `docs/ep01_shots.json` (16 plans, prompts), images clés, images du pilote look, test Blender, vidéo du pilote plan 1 (ajoutée dès que le noyau a fini) |
+| GitHub `docs/` | `PLAN_EP01.md` (faisabilité, chaîne, budget), `EP01_BRIEF_GEMINI.md` (brief envoyé à Gemini) |
+| GitHub `pipeline/` | `colab_look.py` (images, Colab T4 : SDXL + LoRA Pixar), `colab_l2r.py` + `blender_playblast.py` (playblast gris Blender du plan 1), `colab_l2r_look_cn.py` (restyle de l'image 1 : SDXL ControlNet canny + LoRA Pixar), `kaggle_pilot.py` (vidéo LTX-2.5 Layout-to-Render, Kaggle T4×2), `colab_blender.py` + `blender_pushin.py` (test Blender 2.5D), `README.md` |
+| GitHub `results/pilot/` | Notes des pilotes (look Colab, plan 1 Kaggle, test Blender, préparation Layout to Render) |
+| Kaggle `icomlab/kibo-bundle` (public) | `jobs.json`, `l2r/` (playblast + image d'apparence), images clés, `docs/EP01_SCENARIO_SCRIPT.md` + `docs/ep01_shots.json` (16 plans, prompts), images du pilote look, test Blender, résultat du pilote plan 1 |
 
 Liens : dataset https://www.kaggle.com/datasets/icomlab/kibo-bundle · noyau https://www.kaggle.com/code/icomlab/kibo-pilot
 
 Les deux gros fichiers texte (scénario 54 Ko, `ep01_shots.json` 52 Ko) sont stockés dans le dataset Kaggle :
 trop volumineux pour l'API GitHub utilisée ici.
 
-## Pipeline en bref
+## Pipeline en bref (méthode de la vidéo LTX-2.5 × Doug Hogan)
 
-1. **Colab T4** : look et images clés (SDXL base fp16 + LoRA `animte/pixar-sdxl-lora`, 768×1344, 28 pas).
-2. **Kaggle T4×2** : prises LTX-2.5 (WanGP 24.01, `ltx2_25_22B_distilled`, 512×896, 8 pas, ancrage début + fin).
-3. **Colab T4 (Blender headless)** : push-in 2.5D sur les images, particules, compositing (Cycles GPU OptiX).
-4. Upscale IA puis montage 1080×1920 (Colab / local), QA, livraison.
+1. **Colab T4 — look** : SDXL base fp16 + LoRA `animte/pixar-sdxl-lora`, 768×1344 : design de Kibo, Lumi, images clés.
+2. **Colab T4 — préparation Layout to Render** : playblast gris Blender (Cycles GPU, 512×896, 24 i/s, 81 images)
+   du plan 1 (Kibo, fleur, Lumi, éclosion de pollen, antenne, push-in) + **image d'apparence** = image 1 du
+   playblast restylée par SDXL (ControlNet canny + LoRA Pixar).
+3. **Kaggle T4×2 — plan peint** : WanGP 24.01, `ltx2_25_22B_layout_to_render` (IC-LoRA Layout-to-Render 1,0,
+   2 phases, 8 pas, CFG 1, 8n+1 images, dimensions multiples de 64) : `video_guide` = playblast,
+   `image_refs` = image d'apparence ; le prompt décrit le rendu final (look), pas la géométrie.
+4. Étapes suivantes : Alpha Gen + SDR→HDR/EXR, upscale IA, montage 1080×1920, QA, livraison.
