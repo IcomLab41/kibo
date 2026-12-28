@@ -28,4 +28,5 @@ trop volumineux pour l'API GitHub utilisée ici.
 3. **Kaggle T4×2 — plan peint** : WanGP 24.01, `ltx2_25_22B_layout_to_render` (IC-LoRA Layout-to-Render 1,0,
    2 phases, 8 pas, CFG 1, 8n+1 images, dimensions multiples de 64) : `video_guide` = playblast,
    `image_refs` = image d'apparence ; le prompt décrit le rendu final (look), pas la géométrie.
-4. Étapes suivantes : Alpha Gen + SDR→HDR/EXR, upscale IA, montage 1080×1920, QA, livraison.
+4. Étapes suivantes : upscale IA, montage 1080×1920, étalonnage chaud SDR, QA, livraison
+   (Alpha Gen et SDR→HDR/EXR ne sont pas repris, voir `docs/PLAN_EP01.md`).
