@@ -4,6 +4,11 @@ Date : 28/12/2026. Base : la méthode de la vidéo « Doug Hogan Builds a Produc
 
 Mise à jour 28/12 (soir) : le pilote plan 1 suit maintenant la méthode de la vidéo jusqu'au bout — playblast gris Blender → image d'apparence (image 1 restylée) → LTX-2.5 Layout-to-Render IC-LoRA (`ltx2_25_22B_layout_to_render`). Détails : `pipeline/README.md` et `results/pilot/README.md` (§4).
 
+Mise à jour 28/12 (nuit) : pilote plan 1 exécuté sur Kaggle T4×2 — `p01_l2r.mp4` (512×896, 24 i/s,
+81 images, 3,375 s) produit en 8 min 44 s de rendu (11,5 min de noyau, 69 min de file). Géométrie et
+action fidèles au playblast ; look néon/yeux cyan au lieu de l'or/ambre → image d'apparence à refaire
+plus dorée. Voir `results/pilot/README.md` (§2).
+
 ## 1. Verdict de faisabilité
 
 **Oui, la méthode est adaptable.** Le cœur de la méthode (LTX-2.5 open weights + cohérence de personnage + images de référence) passe sur Colab + Kaggle gratuits. Trois briques de la vidéo ne passent pas sur T4 gratuit : on les remplace sans perdre le résultat.
@@ -76,7 +81,7 @@ Le détail (bible, scénario, images de départ/fin, prompts image et vidéo, te
 | :--- | :--- | :--- | :--- |
 | 0. Histoire | Local | Bible + scénario + script par Gemini Helium (High) via Antigravity CLI — **fait** | `EP01_SCENARIO_SCRIPT.md` |
 | 1. Verrouillage du look (pilote) | Colab T4 | 2–4 images test (Kibo + Lumi, plan 1). Modèle retenu : SDXL base fp16 + LoRA `animte/pixar-sdxl-lora` (PixarXL, poids 0,85), 768×1344 (même ratio que 512×896), 28 pas, CFG 6,5 | `results/pilot/` : image de référence Kibo, image de référence Lumi, keyframes plan 1 |
-| 2. Pilote vidéo (Layout to Render) | Colab T4 + Kaggle T4×2 | Playblast gris Blender du plan 1 (81 i, 512×896, 24 i/s) + image d'apparence (image 1 restylée, SDXL ControlNet) → WanGP `ltx2_25_22B_layout_to_render` (IC-LoRA 1,0, 2 phases, 8 pas, CFG 1, 8n+1 images). Mesurer temps et qualité | Décision : 512×896 (+ upscale IA) ou 1088×1920 (passe 2 tuilée) |
+| 2. Pilote vidéo (Layout to Render) | Colab T4 + Kaggle T4×2 | Playblast gris Blender du plan 1 (81 i, 512×896, 24 i/s) + image d'apparence (image 1 restylée, SDXL ControlNet) → WanGP `ltx2_25_22B_layout_to_render` (IC-LoRA 1,0, 2 phases, 8 pas, CFG 1, 8n+1 images). **Fait le 28/12** : 81 images en 8 min 44 s de rendu (11,5 min de noyau) ; géométrie et action fidèles au playblast, mais look néon/yeux cyan → image d'apparence à refaire plus dorée | Décision : 512×896 (+ upscale IA) ; tester 1088×1920 (passe 2 tuilée) |
 | 3. Images clés | Colab T4 | 32 images (début + fin des 16 plans) avec la même référence et le même prompt maître ; prompts dans `ep01_shots.json` ; contrôle sur planche contact | `kibo/keys/p01_s..p16_e.png` |
 | 4. Prises vidéo | Kaggle T4×2 | 16 prises LTX-2.5 (81 à 105 images), 2 en parallèle (1 par T4), nommées `p01..p16` | `kibo/clips/p01..p16.mp4` (512×896, 24 i/s) |
 | 5. Upscale IA | Colab T4 | 512×896 → 1024×1792 (Real-ESRGAN ou équivalent), puis 1080×1920 au montage | `kibo/clips_upscaled/` |
@@ -101,7 +106,7 @@ Calendrier réaliste : 1 session Colab (look + images clés) → 1 session Kaggl
 | Risque | Parade |
 | :--- | :--- |
 | Kibo change de tête ou de couleurs entre deux plans | Images clés toutes générées avec la même image de référence + même seed ; planche contact validée avant de lancer Kaggle ; un plan raté est relancé seul |
-| Rendu 512×896 trop mou après upscale | Test 704×1280 au pilote ; sinon upscale IA ×2 + léger renforcement de netteté ; gros plans serrés privilégiés |
+| Rendu 512×896 trop mou après upscale | Pilote vu : rendu propre à 512×896 ; sinon upscale IA ×2 + léger renforcement de netteté ; option 1088×1920 (passe 2 tuilée) ; gros plans serrés privilégiés |
 | Plan d'action illisible (plongée, éclaboussure, fin de plan 16) | Images début/fin très nettes et différentes ; au besoin scinder en deux plans ; garder 1 reprise par plan |
 | Mémoire Kaggle (OOM) | Rester sur int8 two-stage 512×896, 1 prise à la fois par T4, 81–105 images (jamais 120) |
 | Droits musique / label IA | Musique CC0 ou générée, bruitages maison ; cocher la mention « contenu généré par IA » sur YouTube et Instagram |
@@ -110,7 +115,7 @@ Calendrier réaliste : 1 session Colab (look + images clés) → 1 session Kaggl
 ## 8. Prochaines actions (quand tu donnes le GO)
 
 1. Colab : pilote du look (Kibo + Lumi) et choix du modèle image.
-2. Kaggle : pilote du plan 1 (81 images) pour mesurer temps et qualité.
+2. Kaggle : pilote du plan 1 (81 images) pour mesurer temps et qualité — **fait le 28/12** (`p01_l2r.mp4`).
 3. Lancer la production : 32 images clés → 16 prises → upscale → montage + QA → livraison de `KIBO_EP01_FINAL.mp4`.
 
 ## 9. Points ouverts (non faits, à savoir)
