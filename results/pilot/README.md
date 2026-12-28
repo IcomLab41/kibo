@@ -19,6 +19,23 @@ adhérence (Flux) pour les images clés de production.
 
 ## 2. Plan 1 (LTX-2.5) — Kaggle T4×2
 
-- Dataset `icomlab/kibo-bundle` (v2) : `jobs.json`, `img/p01_s.png` (seed 6165), `img/p01_e.png` (seed 7176).
+- Dataset `icomlab/kibo-bundle` (v4) : `jobs.json`, `p01_s.png` (seed 6165), `p01_e.png` (seed 7176) à la racine,
+  `docs/` et `results/`.
 - Noyau `icomlab/kibo-pilot` : `pipeline/kaggle_pilot.py` (WanGP 24.01, `ltx2_25_22B_distilled`, 512×896, 81 images, 8 pas, seed 4242, `SE`).
-- Statut : poussé le 28/12 à 14:53 UTC, en file d'attente GPU.
+- Historique : 1re version poussée le 28/12 à 14:53 UTC → erreur au démarrage : le dataset v2 n'avait pas
+  de dossier `img/` (`dir_mode="skip"` de l'API Kaggle ignore les dossiers). Dataset corrigé en v3
+  (images à la racine, `dir_mode="zip"`), noyau v2 poussé le 28/12 vers 17:00 UTC, en file d'attente GPU.
+- Statut : en file d'attente GPU.
+
+## 3. Test Blender headless — Colab T4 (Cycles GPU)
+
+- Objectif : vérifier que Blender tourne sur un GPU Colab, sans rien installer sur le PC.
+- `pipeline/colab_blender.py` + `pipeline/blender_pushin.py` : Blender 4.5.18 LTS, Cycles GPU **OptiX**
+  (Tesla T4), scène 2.5D sur `p01_s.png` (plan 1, seed 6165) : plan émissif + push-in caméra (zoom ×1,28)
+  + 55 particules de pollen dorées + halo Fog Glow. 360×640, 24 images à 24 i/s, 24 pas, débruitage.
+- Mesures : installation Blender (378 Mo) en 30 s ; 1er rendu 166 s avec installation ; 2e rendu 132 s
+  (Blender déjà installé) ; ~5,5 s par image.
+- Fichiers (dataset Kaggle, `results/pilot/blender/`) : `kibo_pushin.mp4` (H.264, 360×640, 24 i/s, 1,0 s,
+  126 Ko) et `contact_blender.jpg` (images 1, 12, 24).
+- Limites : EEVEE non testé (headless non garanti) ; scène 2.5D sur image fixe, pas de personnage 3D animé.
+- Coût : le rendu tourne sur le T4 Colab ; le PC ne sert qu'à envoyer/récupérer les fichiers.
