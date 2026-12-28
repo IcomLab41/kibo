@@ -24,8 +24,8 @@ adhérence (Flux) pour les images clés de production.
 - Noyau `icomlab/kibo-pilot` : `pipeline/kaggle_pilot.py` (WanGP 24.01, `ltx2_25_22B_distilled`, 512×896, 81 images, 8 pas, seed 4242, `SE`).
 - Historique : 1re version poussée le 28/12 à 14:53 UTC → erreur au démarrage : le dataset v2 n'avait pas
   de dossier `img/` (`dir_mode="skip"` de l'API Kaggle ignore les dossiers). Dataset corrigé en v3
-  (images à la racine, `dir_mode="zip"`), noyau v2 poussé le 28/12 vers 17:00 UTC, en file d'attente GPU.
-- Statut : en file d'attente GPU.
+  (images à la racine, `dir_mode="zip"`), noyau v2 poussé le 28/12 vers 17:00 UTC.
+- Statut : en file d'attente GPU (vérifié le 28/12 vers 17:20 UTC) ; aucune vidéo `p01.mp4` produite à ce stade.
 
 ## 3. Test Blender headless — Colab T4 (Cycles GPU)
 
@@ -36,6 +36,8 @@ adhérence (Flux) pour les images clés de production.
 - Mesures : installation Blender (378 Mo) en 30 s ; 1er rendu 166 s avec installation ; 2e rendu 132 s
   (Blender déjà installé) ; ~5,5 s par image.
 - Fichiers (dataset Kaggle, `results/pilot/blender/`) : `kibo_pushin.mp4` (H.264, 360×640, 24 i/s, 1,0 s,
-  126 Ko) et `contact_blender.jpg` (images 1, 12, 24).
+  126 193 o / 123 Ko) et `contact_blender.jpg` (images 1, 13, 24 ; 48 936 o).
+- Extrapolation (non mesurée) : 512×896 a ~2× plus de pixels que 360×640, soit ~11 s/image et ~15 min
+  pour 81 images ; plus pour des scènes 3D lourdes.
 - Limites : EEVEE non testé (headless non garanti) ; scène 2.5D sur image fixe, pas de personnage 3D animé.
 - Coût : le rendu tourne sur le T4 Colab ; le PC ne sert qu'à envoyer/récupérer les fichiers.
