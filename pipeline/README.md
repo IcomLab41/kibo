@@ -45,12 +45,12 @@ Layout-to-Render), adaptée aux GPU gratuits Colab T4 + Kaggle T4×2.
   `video_guide`, `video_guide2/3`, `video_source`, et lit le `model_type` de la tâche.
   Attention : l'API Kaggle ignore les dossiers avec `dir_mode="skip"` ; utiliser `dir_mode="zip"`.
   Noyau Kaggle **v4** = version courante de `kaggle_pilot.py` (commit `580cbcb` : `model_type` obligatoire,
-  erreur si 0 clip), poussée le 28/12 à 18:54 UTC. Restée QUEUED 69 min, puis RUNNING de 20:03:14 à
-  ~20:14:40 UTC (COMPLETE). Mesures du journal : installation WanGP 139 s, chargement du modèle
-  LTX-2.5 22B distilled int8 (`int8_convrot`) ~236 s, IC-LoRA Layout-to-Render 1,0 chargé, encodage du
-  prompt 3,5 s, dénoisage phase 1 (8 pas) 2 min 54 s, phase 2 (3 pas) ~1 min 25 s, décodage VAE ~10 s,
-  file WanGP 1/1 en 8 min 44 s, script 690 s (~11,5 min). Profil MMGP 4 (LowRAM_LowVRAM), attention
-  Sage, 2× Tesla T4, driver 580.178.04.
+  erreur si 0 clip), poussée le 28/12 vers 18:54 UTC. Restée en file ~68 min, puis démarrée à 20:02:40 UTC
+  (vue RUNNING à 20:03:14) et terminée (COMPLETE constaté à 20:14:43 UTC). Mesures du journal : installation
+  WanGP 139 s, chargement du modèle LTX-2.5 22B distilled int8 (`int8_convrot`) ~240 s (téléchargement
+  compris), IC-LoRA Layout-to-Render 1,0 chargé, encodage du prompt 3,5 s, dénoisage phase 1 (8 pas)
+  2 min 54 s, phase 2 (3 pas) ~1 min 25 s, décodage VAE ~10 s, file WanGP 1/1 en 8 min 44 s, script 690 s
+  (~11,5 min). Profil MMGP 4 (LowRAM_LowVRAM), attention Sage, 2× Tesla T4, driver 580.178.04.
 - Modèle `ltx2_25_22B_layout_to_render` (défauts WanGP : `video_prompt_type: "VGI"`, `guidance_phases: 2`,
   8 pas, LoRA IC-LoRA `ltx-2.5-22b-ic-lora-layout-to-render-1.0.safetensors`, multiplicateurs `1;1`,
   `ltx2_pipeline: "distilled"`). `video_guide` = playblast, `image_refs` = [image d'apparence]
