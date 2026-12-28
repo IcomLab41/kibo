@@ -2,6 +2,8 @@
 
 Date : 28/12/2026. Base : la méthode de la vidéo « Doug Hogan Builds a Production-Ready AI Video Pipeline with LTX-2.5 » (LTX_io, https://www.youtube.com/watch?v=a-nID13pasg), adaptée aux GPU gratuits Colab + Kaggle.
 
+Mise à jour 28/12 (soir) : le pilote plan 1 suit maintenant la méthode de la vidéo jusqu'au bout — playblast gris Blender → image d'apparence (image 1 restylée) → LTX-2.5 Layout-to-Render IC-LoRA (`ltx2_25_22B_layout_to_render`). Détails : `pipeline/README.md` et `results/pilot/README.md` (§4).
+
 ## 1. Verdict de faisabilité
 
 **Oui, la méthode est adaptable.** Le cœur de la méthode (LTX-2.5 open weights + cohérence de personnage + images de référence) passe sur Colab + Kaggle gratuits. Trois briques de la vidéo ne passent pas sur T4 gratuit : on les remplace sans perdre le résultat.
@@ -9,7 +11,7 @@ Date : 28/12/2026. Base : la méthode de la vidéo « Doug Hogan Builds a Produc
 | Brique de la vidéo (Doug Hogan) | Réalité sur T4 gratuit | Adaptation Kibo |
 | :--- | :--- | :--- |
 | LoRA personnage LTX-2.5 22B (LTX Trainer) | 32 Go de VRAM minimum (80 Go conseillé), Ampere+ ; 2 h 23 et 62 Go de pointe sur RTX PRO 6000 dans la démo. Impossible sur T4 16 Go | **Verrouillage par images clés** : une bible de design unique (Kibo, Lumi) + une image de référence, puis chaque plan est ancré par une image de DÉBUT et une image de FIN (« SE ») — déjà validé sur 23 prises TETSU |
-| Layout-to-Render IC-LoRA (playblast 3D → plan final) | Inférence possible, mais two-stage : la passe 2 monte à 1024×1792 (hors budget 16 Go), aucun gain T4 mesuré | Le **storyboard devient le layout** : nos images de début/fin sont le « layout » et le « look still » à la fois ; LTX-2.5 distilled, 8 pas, two-stage 512×896 |
+| Layout-to-Render IC-LoRA (playblast 3D → plan final) | Inférence possible sur T4 en two-stage (passe 1 à moitié résolution, passe 2 tuilable avec `~`) ; qualité et VRAM à mesurer | **Repris** : playblast gris Blender (Colab T4, 512×896, 81 images) → image 1 restylée = image d'apparence → WanGP `ltx2_25_22B_layout_to_render` (IC-LoRA Layout-to-Render 1,0, 2 phases, 8 pas, CFG 1) |
 | Alpha Gen, clean plate, SAM 3.1, SDR→HDR, EXR | Passe lourde, inutile pour un short vertical sans compositing | **Non repris** : étalonnage final SDR (Rec.709) au montage |
 | Version locking (mêmes fichiers + seed = même rendu) | Abordable | **Repris** : manifeste `manifest.json` (modèle, seed, prompts, images, nombre d'images) figé par épisode |
 | Chaîne officielle LTX (ComfyUI + workflows 2.5) | Lourde à installer et à piloter en session | **WanGP 24.01** (open source) sur Kaggle (LTX-2.5 22B distilled int8, two-stage, 8 pas) : réglages déjà validés sur les 23 prises TETSU ; un noyau Kibo neuf est à pousser |
@@ -74,7 +76,7 @@ Le détail (bible, scénario, images de départ/fin, prompts image et vidéo, te
 | :--- | :--- | :--- | :--- |
 | 0. Histoire | Local | Bible + scénario + script par Gemini Helium (High) via Antigravity CLI — **fait** | `EP01_SCENARIO_SCRIPT.md` |
 | 1. Verrouillage du look (pilote) | Colab T4 | 2–4 images test (Kibo + Lumi, plan 1). Modèle retenu : SDXL base fp16 + LoRA `animte/pixar-sdxl-lora` (PixarXL, poids 0,85), 768×1344 (même ratio que 512×896), 28 pas, CFG 6,5 | `results/pilot/` : image de référence Kibo, image de référence Lumi, keyframes plan 1 |
-| 2. Pilote vidéo | Kaggle T4×2 | 1 prise : plan 1 (81 i), 512×896, LTX-2.5 distilled, 8 pas, ancrage début+fin. Mesurer temps et qualité. Tester 704×1280 si possible | Décision : 512×896 (+ upscale IA) ou 704×1280 |
+| 2. Pilote vidéo (Layout to Render) | Colab T4 + Kaggle T4×2 | Playblast gris Blender du plan 1 (81 i, 512×896, 24 i/s) + image d'apparence (image 1 restylée, SDXL ControlNet) → WanGP `ltx2_25_22B_layout_to_render` (IC-LoRA 1,0, 2 phases, 8 pas, CFG 1, 8n+1 images). Mesurer temps et qualité | Décision : 512×896 (+ upscale IA) ou 1088×1920 (passe 2 tuilée) |
 | 3. Images clés | Colab T4 | 32 images (début + fin des 16 plans) avec la même référence et le même prompt maître ; prompts dans `ep01_shots.json` ; contrôle sur planche contact | `kibo/keys/p01_s..p16_e.png` |
 | 4. Prises vidéo | Kaggle T4×2 | 16 prises LTX-2.5 (81 à 105 images), 2 en parallèle (1 par T4), nommées `p01..p16` | `kibo/clips/p01..p16.mp4` (512×896, 24 i/s) |
 | 5. Upscale IA | Colab T4 | 512×896 → 1024×1792 (Real-ESRGAN ou équivalent), puis 1080×1920 au montage | `kibo/clips_upscaled/` |
