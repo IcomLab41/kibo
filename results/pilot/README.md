@@ -27,7 +27,10 @@ adhérence (Flux) pour les images clés de production.
 - Historique : v1 poussée le 28/12 à 14:53 UTC → erreur au démarrage (dataset v2 sans dossier `img/` :
   `dir_mode="skip"` de l'API Kaggle ignore les dossiers). Dataset v3 (images à la racine, `dir_mode="zip"`),
   noyau v2 (SE distilled, ancrage début + fin) poussé vers 17:00 UTC, resté QUEUED sans jamais tourner.
-  Remplacé le 28/12 vers 18:22 UTC par la **v3 Layout to Render** (dataset v5) : QUEUED à 18:25 UTC.
+  Remplacé le 28/12 vers 18:22 UTC par la **v3 Layout to Render** (dataset v5) : toujours QUEUED au dernier
+  contrôle (18:32 UTC). La version courante de `kaggle_pilot.py` sur GitHub (erreur si 0 clip, `model_type`
+  obligatoire) n'a pas pu être poussée : Kaggle refuse une nouvelle version (« Maximum batch GPU session
+  count of 2 reached »).
 - Sortie attendue : `/kaggle/working/out/p01_l2r.mp4` (512×896, 81 images, 24 i/s). Aucune vidéo `p01*.mp4`
   produite à ce stade.
 
@@ -56,8 +59,9 @@ Méthode de la vidéo (Doug Hogan) : playblast gris 3D → image 1 restylée («
   animée, cœur, bras, jambes), fleur à gauche, Lumi à droite (oscille, se penche, éternue),
   36 particules de pollen de Lumi vers la visière, push-in caméra. 512×896, 24 i/s, 81 images (8n+1),
   16 pas, débruitage.
-- Mesure : 81 images en ~12 min (~9 s/image) ; `l2r/p01_layout.mp4` = H.264, 512×896, 24 i/s, 81 images,
-  3,375 s, 284 408 o ; `l2r/p01_frame1.png` = 477 845 o ; planche `results/pilot/l2r/contact_layout.jpg`
+- Mesure : 81 images en 12 min 57 s (~9,6 s/image ; horodatage UTC 17:53:28 → 18:06:25) ;
+  `l2r/p01_layout.mp4` = H.264, 512×896, 24 i/s, 81 images, 3,375 s, 284 408 o ;
+  `l2r/p01_frame1.png` = 477 845 o ; planche `results/pilot/l2r/contact_layout.jpg`
   (images 1, 21, 41, 49, 61, 81).
 - **Image d'apparence** : 6 candidats (planche `results/pilot/l2r/contact_look_candidates.jpg`) :
   - SDXL img2img + LoRA Pixar, forces 0,62 / 0,74 / 0,86 : garde la pose mais reste blanc/gris, perd
@@ -65,8 +69,11 @@ Méthode de la vidéo (Doug Hogan) : playblast gris 3D → image 1 restylée («
   - SDXL + ControlNet canny (`diffusers/controlnet-canny-sdxl-1.0`) + LoRA Pixar, échelles 0,75 / 0,55 / 0,90 :
     garde la géométrie de l'image 1 (robot, fleur, Lumi, butte de mousse) avec un look fini, mais néon/glow ;
   - **retenu** : ControlNet, échelle 0,55, seed 6166 → `l2r/p01_look.png` (552 846 o).
-- Temps Colab : 16,2 min en tout (téléchargement Blender 28 s + playblast 12 min + chargement SDXL et
-  3 img2img ~2,5 min) ; 2e passe ControlNet ~5 min (téléchargement du ControlNet + 3 images).
-- Limites : le restyle SDXL + LoRA Pixar tire vers le néon (pas encore la lumière dorée islandboyjuju) ;
-  l'effet de l'image d'apparence sur les couleurs du clip L2R reste à vérifier.
+- Temps Colab : 16,2 min en tout (journal 972 s : Blender en 28 s + playblast 12 min 57 s + chargement SDXL
+  et 3 img2img ~2,5 min) ; 2e passe ControlNet : quelques minutes (téléchargement du ControlNet ~2,5 Go +
+  3 images), non chronométrée précisément.
+- Limites : le restyle SDXL + LoRA Pixar tire vers le néon, avec des yeux cyan-vert (pas la lumière dorée
+  islandboyjuju ni les yeux ambre) : l'image d'apparence contredit en partie le prompt du job ; la passe 1
+  du job tourne à 256×448 (la vidéo utilise 960×544 → 1920×1088), d'où un risque de manque de détail.
+  À vérifier sur le clip ; sinon relancer en 1088×1920 avec passe 2 tuilée (`~`).
 - Runtime Colab supprimé après récupération ; résultats dans le dataset, code sur GitHub.
