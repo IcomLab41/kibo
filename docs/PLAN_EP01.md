@@ -5,7 +5,7 @@ Date : 28/12/2026. Base : la méthode de la vidéo « Doug Hogan Builds a Produc
 Mise à jour 28/12 (soir) : le pilote plan 1 suit maintenant la méthode de la vidéo jusqu'au bout — playblast gris Blender → image d'apparence (image 1 restylée) → LTX-2.5 Layout-to-Render IC-LoRA (`ltx2_25_22B_layout_to_render`). Détails : `pipeline/README.md` et `results/pilot/README.md` (§4).
 
 Mise à jour 28/12 (nuit) : pilote plan 1 exécuté sur Kaggle T4×2 — `p01_l2r.mp4` (512×896, 24 i/s,
-81 images, 3,375 s) produit en 8 min 44 s de rendu (11,5 min de noyau, 69 min de file). Géométrie et
+81 images, 3,375 s) produit en 8 min 44 s de rendu (11,5 min de noyau, ~68 min de file). Géométrie et
 action fidèles au playblast ; look néon/yeux cyan au lieu de l'or/ambre → image d'apparence à refaire
 plus dorée. Voir `results/pilot/README.md` (§2).
 
@@ -19,7 +19,7 @@ plus dorée. Voir `results/pilot/README.md` (§2).
 | Layout-to-Render IC-LoRA (playblast 3D → plan final) | Inférence possible sur T4 en two-stage (passe 1 à moitié résolution, passe 2 tuilable avec `~`) ; qualité et VRAM à mesurer | **Repris** : playblast gris Blender (Colab T4, 512×896, 81 images) → image 1 restylée = image d'apparence → WanGP `ltx2_25_22B_layout_to_render` (IC-LoRA Layout-to-Render 1,0, 2 phases, 8 pas, CFG 1) |
 | Alpha Gen, clean plate, SAM 3.1, SDR→HDR, EXR | Passe lourde, inutile pour un short vertical sans compositing | **Non repris** : étalonnage final SDR (Rec.709) au montage |
 | Version locking (mêmes fichiers + seed = même rendu) | Abordable | **Repris** : manifeste `manifest.json` (modèle, seed, prompts, images, nombre d'images) figé par épisode |
-| Chaîne officielle LTX (ComfyUI + workflows 2.5) | Lourde à installer et à piloter en session | **WanGP 24.01** (open source) sur Kaggle (LTX-2.5 22B distilled int8, two-stage, 8 pas) : réglages déjà validés sur les 23 prises TETSU ; un noyau Kibo neuf est à pousser |
+| Chaîne officielle LTX (ComfyUI + workflows 2.5) | Lourde à installer et à piloter en session | **WanGP 24.01** (open source) sur Kaggle (LTX-2.5 22B distilled int8, two-stage, 8 pas) : réglages déjà validés sur les 23 prises TETSU ; noyau Kibo `icomlab/kibo-pilot` créé et exécuté le 28/12 (`p01_l2r.mp4`, 8 min 44 s de rendu) |
 
 Autre option si un jour un GPU 32–48 Go est loué (ou le trainer web LTX) : entraîner un LoRA Kibo (rank 32, 1 500–2 000 pas, 25–50 clips). Pas nécessaire pour l'épisode 1.
 
@@ -28,7 +28,7 @@ Autre option si un jour un GPU 32–48 Go est loué (ou le trainer web LTX) : en
 1. **Direction artistique 3D type Pixar** (style islandboyjuju) au lieu du manga sombre : or miel, cuivre, mousse émeraude, lumière dorée volumétrique, bokeh crémeux.
 2. **Un seul design par personnage**, décrit une fois dans la bible (jeton de design anglais répété dans chaque prompt) et **vérifié sur les images clés avant tout rendu vidéo**.
 3. **Plans courts (3,4 à 4,4 s)**, 16 plans, une action lisible par plan (silhouette claire, pas de mouvement de caméra violent).
-4. **Netteté** : 512×896 (validé) → **upscale IA ×2 sur Colab** vers 1024×1792, puis montage 1080×1920. Option testée au pilote : rendu direct 704×1280 si la mémoire T4×2 le permet.
+4. **Netteté** : 512×896 (validé) → **upscale IA ×2 sur Colab** vers 1024×1792, puis montage 1080×1920. Option à tester : rendu direct 1088×1920 (passe 2 tuilée) si la mémoire T4×2 le permet.
 5. **Audio** : musique (kalimba → cordes → piano/harpe) + bruitages + petits sons de Kibo et Lumi. **Aucun dialogue** : rien à synchroniser, tout est lisible partout.
 6. **Cartons** ajoutés au montage, pas générés par l'IA : « KIBO » (0,3–2,5 s) et « À SUIVRE… » (fin du plan 16).
 
