@@ -12,7 +12,7 @@ Style et recette : islandboyjuju (drôle, émouvant, suspense, attachant). Zéro
 | GitHub `docs/` | `PLAN_EP01.md` (faisabilité LTX-2.5 sur Colab + Kaggle, chaîne, budget), `EP01_BRIEF_GEMINI.md` (brief envoyé à Gemini) |
 | GitHub `pipeline/` | `colab_look.py` (images, Colab T4 : SDXL + LoRA Pixar), `kaggle_pilot.py` (vidéo LTX-2.5, Kaggle T4×2), `colab_blender.py` + `blender_pushin.py` (Blender headless, Colab T4 : Cycles GPU, push-in 2.5D + particules), `README.md` |
 | GitHub `results/pilot/` | Notes des pilotes (look Colab, plan 1 Kaggle, test Blender Colab) |
-| Kaggle `icomlab/kibo-bundle` (public) | `docs/EP01_SCENARIO_SCRIPT.md` (scénario complet), `docs/ep01_shots.json` (16 plans, prompts), images clés, images du pilote look, test Blender, vidéo du pilote plan 1 |
+| Kaggle `icomlab/kibo-bundle` (public) | `docs/EP01_SCENARIO_SCRIPT.md` (scénario complet), `docs/ep01_shots.json` (16 plans, prompts), images clés, images du pilote look, test Blender, vidéo du pilote plan 1 (ajoutée dès que le noyau a fini) |
 
 Liens : dataset https://www.kaggle.com/datasets/icomlab/kibo-bundle · noyau https://www.kaggle.com/code/icomlab/kibo-pilot
 
