@@ -21,7 +21,7 @@ Layout-to-Render), adaptée aux GPU gratuits Colab T4 + Kaggle T4×2.
      36 particules de pollen de Lumi vers la visière, push-in caméra doux ;
    - sorties : `/content/kibo/l2r/p01_layout.mp4` (H.264, 512×896, 24 i/s, 81 images = 8n+1, 3,375 s)
      et `p01_frame1.png` (image 1) ;
-   - mesure T4 : 81 images en ~12 min (~9 s par image), 284 408 o.
+   - mesure T4 : 81 images en 12 min 57 s (~9,6 s par image ; horodatage UTC 17:53:28 → 18:06:25), 284 408 o.
 2. Restyle de l'image 1 (« art-directed first frame ») en image d'apparence :
    - `colab_l2r.py` (étape 2) : SDXL img2img + LoRA Pixar, forces 0,62 / 0,74 / 0,86 -> `p01_look_{a,b,c}.png` ;
    - `colab_l2r_look_cn.py` : SDXL + ControlNet canny (`diffusers/controlnet-canny-sdxl-1.0`) + LoRA Pixar,
@@ -42,14 +42,19 @@ Layout-to-Render), adaptée aux GPU gratuits Colab T4 + Kaggle T4×2.
   Adapté du notebook WanGP-Kaggle (MIT) : WanGP commit `394a418b`, profil `RTX_20`, uv.
 - `kaggle_pilot.py` cherche `jobs.json` sous `/kaggle/input`, résout chaque média par son nom
   (racine, sous-dossier, archive zip/tar) pour `image_start`, `image_end`, `image_guide`, `image_refs`,
-  `video_guide`, `video_guide2/3`, `video_source`, et lit le `model_type` de chaque tâche.
+  `video_guide`, `video_guide2/3`, `video_source`, et lit le `model_type` de la tâche.
   Attention : l'API Kaggle ignore les dossiers avec `dir_mode="skip"` ; utiliser `dir_mode="zip"`.
+  Noyau Kaggle v3 (en file d'attente) = version du commit `09b4002` de `kaggle_pilot.py` ; la version courante
+  (erreur si 0 clip, `model_type` obligatoire) n'a pas encore pu être poussée : Kaggle refuse une nouvelle
+  version (« Maximum batch GPU session count of 2 reached »).
 - Modèle `ltx2_25_22B_layout_to_render` (défauts WanGP : `video_prompt_type: "VGI"`, `guidance_phases: 2`,
   8 pas, LoRA IC-LoRA `ltx-2.5-22b-ic-lora-layout-to-render-1.0.safetensors`, multiplicateurs `1;1`,
   `ltx2_pipeline: "distilled"`). `video_guide` = playblast, `image_refs` = [image d'apparence]
   (placée en keyframe -1 dans les 2 passes). `resolution` = résolution finale ; la passe 1 tourne à moitié
   (256×448 ici) et la passe 2 à 512×896 ; `video_length: 81`, `force_fps: "control"` (24 i/s), `seed: 6165`.
   La passe 2 peut être tuilée avec `~` dans `video_prompt_type` si la VRAM manque.
+  Risque : la passe 1 tourne ici à 256×448 (la vidéo utilise 960×544 → 1920×1088), d'où un possible manque
+  de détail ; prochaine option : 1088×1920 avec passe 2 tuilée (`~`).
 - Sorties : `/kaggle/working/out/p01_l2r.mp4`.
 - Format d'une tâche `jobs.json` (v5) :
 
