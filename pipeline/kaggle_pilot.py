@@ -23,7 +23,7 @@ ROOT = Path("/kaggle/tmp")
 RESULTS = Path("/kaggle/working/out")
 WAN = ROOT / "WanGP"
 PY = WAN / "env_uv/bin/python"
-START_MODEL = "ltx2_25_22B_distilled"
+START_MODEL = ""  # model_type de la premiere tache de jobs.json (obligatoire)
 WANGP = "394a418b73de3cd7f096e2d01089e07f608e74b3"
 SOFT_LIMIT_S = 10.5 * 3600  # arret propre a un debut de tache, avant la limite Kaggle de 12 h
 
@@ -103,7 +103,9 @@ def main():
                 found.append(str(path))
                 log(f"{key}: {v} -> {path}")
             job[key] = found if isinstance(raw, list) else found[0]
-    start_model = str(jobs[0].get("model_type", START_MODEL)) if jobs else START_MODEL
+    if not jobs or not jobs[0].get("model_type"):
+        raise RuntimeError("jobs.json doit contenir au moins une tache avec model_type")
+    start_model = str(jobs[0]["model_type"])
     models = sorted({str(j.get("model_type", start_model)) for j in jobs})
     log("modeles: " + ", ".join(models))
     jobs_path = Path("/kaggle/working/jobs_final.json")
@@ -222,10 +224,10 @@ except Exception as problem:
     log(f"wgp termine, code {code}" + (" (arret budget)" if stopped else ""))
     out_files = sorted(str(p.relative_to(RESULTS)) + f" ({p.stat().st_size // 1024} Ko)" for p in RESULTS.rglob("*") if p.is_file())
     log("fichiers: " + ", ".join(out_files))
+    n_out = len(list(RESULTS.rglob("*.mp4")))
+    if n_out == 0 and not stopped:
+        raise RuntimeError(f"WanGP a echoue sans produire de clip (code {code})")
     if code != 0 and not stopped:
-        n_out = len(list(RESULTS.rglob("*.mp4")))
-        if n_out == 0:
-            raise RuntimeError("WanGP a echoue sans produire de clip")
         log(f"AVERTISSEMENT: WanGP code {code}, mais {n_out} clip(s) present(s)")
 
 
