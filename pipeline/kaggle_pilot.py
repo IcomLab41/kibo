@@ -1,7 +1,7 @@
 """Kaggle script — WanGP (LTX-2.5 Distilled 22B) pour Kibo (pilote plan 1).
 
 Base sur le notebook https://github.com/kayas881/WanGP-Kaggle (MIT), version 24.01.
-Entree  : dataset icomlab/kibo-bundle (jobs.json + img/*.png)
+Entree  : dataset icomlab/kibo-bundle (jobs.json ; images a la racine, dans img/ ou dans une archive)
 Sortie  : /kaggle/working/out/<id>.mp4
 Chaque tache de jobs.json peut avoir image_start et/ou image_end (ancrages visuels).
 """
@@ -11,8 +11,10 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import time
 import urllib.request
+import zipfile
 from pathlib import Path
 
 T0 = time.time()
@@ -29,24 +31,70 @@ def log(msg):
     print(f"[{time.time() - T0:7.1f}s] {msg}", flush=True)
 
 
-def find_bundle():
-    for dp, dns, fns in os.walk("/kaggle/input"):
-        if "jobs.json" in fns and "img" in dns:
+def find_bundle(root=Path("/kaggle/input")):
+    """Dossier du dataset qui contient jobs.json (images a la racine, dans img/ ou dans une archive)."""
+    for dp, dns, fns in os.walk(root):
+        if "jobs.json" in fns:
             return Path(dp)
+    return None
+
+
+def _search_file(base, name):
+    for dp, dns, fns in os.walk(base):
+        if name in fns:
+            return Path(dp) / name
+    return None
+
+
+def resolve_image(bundle, raw, extract_dir=None):
+    """Trouve l'image citee par jobs.json (__BUNDLE__/img/x.png -> x.png) : dataset, img/ ou archive zip/tar."""
+    name = Path(str(raw)).name
+    found = _search_file(bundle, name)
+    if found:
+        return found
+    extract_dir = Path(extract_dir) if extract_dir else ROOT / "bundle"
+    extract_dir.mkdir(parents=True, exist_ok=True)
+    for archive in sorted(bundle.rglob("*")):
+        if not archive.is_file():
+            continue
+        target = extract_dir / archive.stem
+        low = archive.name.lower()
+        try:
+            if low.endswith(".zip"):
+                with zipfile.ZipFile(archive) as zf:
+                    zf.extractall(target)
+            elif low.endswith((".tar", ".tgz", ".tar.gz")):
+                with tarfile.open(archive) as tf:
+                    try:
+                        tf.extractall(target, filter="data")
+                    except TypeError:
+                        tf.extractall(target)
+            else:
+                continue
+        except (zipfile.BadZipFile, tarfile.TarError, OSError):
+            continue
+        found = _search_file(target, name)
+        if found:
+            return found
     return None
 
 
 def main():
     bundle = find_bundle()
     if bundle is None:
-        raise RuntimeError("dataset kibo-bundle introuvable (jobs.json + img/)")
-    log(f"bundle: {bundle}")
+        listing = sorted(str(p) for p in Path("/kaggle/input").glob("**/*"))[:40] if Path("/kaggle/input").exists() else []
+        raise RuntimeError("dataset kibo-bundle introuvable (jobs.json) ; /kaggle/input = " + ", ".join(listing))
+    log(f"bundle: {bundle} ; contenu: {sorted(p.name for p in bundle.iterdir())[:12]}")
     jobs = json.loads((bundle / "jobs.json").read_text(encoding="utf-8"))
     for job in jobs:
-        if job.get("image_start"):
-            job["image_start"] = str(bundle / "img" / Path(job["image_start"]).name)
-        if job.get("image_end"):
-            job["image_end"] = str(bundle / "img" / Path(job["image_end"]).name)
+        for key in ("image_start", "image_end"):
+            raw = job.get(key)
+            if raw:
+                img = resolve_image(bundle, raw)
+                if img is None:
+                    raise RuntimeError(f"image {raw} introuvable dans le dataset {bundle}")
+                job[key] = str(img)
+                log(f"{key}: {raw} -> {img}")
     jobs_path = Path("/kaggle/working/jobs_final.json")
     jobs_path.write_text(json.dumps(jobs, ensure_ascii=False, indent=1), encoding="utf-8")
     log(f"{len(jobs)} taches : {[j['output_filename'] for j in jobs]}")
