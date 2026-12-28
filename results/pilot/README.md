@@ -17,15 +17,19 @@ les yeux sortent cyan ou sombres au lieu d'ambre, et les prompts « surprise » 
 Pistes : prompts ≤ 77 tokens, négatifs `human, baby, crown`, plusieurs seeds, ou un modèle à meilleure
 adhérence (Flux) pour les images clés de production.
 
-## 2. Plan 1 (LTX-2.5) — Kaggle T4×2
+## 2. Plan 1 — Kaggle T4×2 (noyau v3 Layout to Render, en file d'attente)
 
-- Dataset `icomlab/kibo-bundle` (v4) : `jobs.json`, `p01_s.png` (seed 6165), `p01_e.png` (seed 7176) à la racine,
-  `docs/` et `results/`.
-- Noyau `icomlab/kibo-pilot` : `pipeline/kaggle_pilot.py` (WanGP 24.01, `ltx2_25_22B_distilled`, 512×896, 81 images, 8 pas, seed 4242, `SE`).
-- Historique : 1re version poussée le 28/12 à 14:53 UTC → erreur au démarrage : le dataset v2 n'avait pas
-  de dossier `img/` (`dir_mode="skip"` de l'API Kaggle ignore les dossiers). Dataset corrigé en v3
-  (images à la racine, `dir_mode="zip"`), noyau v2 poussé le 28/12 vers 17:00 UTC.
-- Statut : en file d'attente GPU (vérifié le 28/12 vers 17:20 UTC) ; aucune vidéo `p01.mp4` produite à ce stade.
+- Dataset `icomlab/kibo-bundle` **v5** (36 fichiers) : `jobs.json` (tâche `ltx2_25_22B_layout_to_render`),
+  `l2r/` (`p01_layout.mp4`, `p01_frame1.png`, `p01_look.png`), `p01_s.png`, `p01_e.png`, `docs/`, `results/`.
+- Noyau `icomlab/kibo-pilot` : `pipeline/kaggle_pilot.py` (WanGP 24.01, IC-LoRA Layout-to-Render 1,0,
+  2 phases, 512×896, 81 images, 24 i/s, 8 pas, seed 6165 ; `video_guide` = playblast,
+  `image_refs` = [`p01_look.png`]).
+- Historique : v1 poussée le 28/12 à 14:53 UTC → erreur au démarrage (dataset v2 sans dossier `img/` :
+  `dir_mode="skip"` de l'API Kaggle ignore les dossiers). Dataset v3 (images à la racine, `dir_mode="zip"`),
+  noyau v2 (SE distilled, ancrage début + fin) poussé vers 17:00 UTC, resté QUEUED sans jamais tourner.
+  Remplacé le 28/12 vers 18:22 UTC par la **v3 Layout to Render** (dataset v5) : QUEUED à 18:25 UTC.
+- Sortie attendue : `/kaggle/working/out/p01_l2r.mp4` (512×896, 81 images, 24 i/s). Aucune vidéo `p01*.mp4`
+  produite à ce stade.
 
 ## 3. Test Blender headless — Colab T4 (Cycles GPU)
 
@@ -41,3 +45,28 @@ adhérence (Flux) pour les images clés de production.
   pour 81 images ; plus pour des scènes 3D lourdes.
 - Limites : EEVEE non testé (headless non garanti) ; scène 2.5D sur image fixe, pas de personnage 3D animé.
 - Coût : le rendu tourne sur le T4 Colab ; le PC ne sert qu'à envoyer/récupérer les fichiers.
+
+## 4. Préparation Layout to Render — Colab T4 (plan 1)
+
+Méthode de la vidéo (Doug Hogan) : playblast gris 3D → image 1 restylée (« art-directed first frame »)
+→ IC-LoRA Layout-to-Render.
+
+- **Playblast** (`pipeline/colab_l2r.py` + `pipeline/blender_playblast.py`) : Blender 4.5.18 LTS,
+  Cycles GPU OptiX (T4), scène « argile » en formes simples : Kibo agenouillé (visière, yeux, antenne
+  animée, cœur, bras, jambes), fleur à gauche, Lumi à droite (oscille, se penche, éternue),
+  36 particules de pollen de Lumi vers la visière, push-in caméra. 512×896, 24 i/s, 81 images (8n+1),
+  16 pas, débruitage.
+- Mesure : 81 images en ~12 min (~9 s/image) ; `l2r/p01_layout.mp4` = H.264, 512×896, 24 i/s, 81 images,
+  3,375 s, 284 408 o ; `l2r/p01_frame1.png` = 477 845 o ; planche `results/pilot/l2r/contact_layout.jpg`
+  (images 1, 21, 41, 49, 61, 81).
+- **Image d'apparence** : 6 candidats (planche `results/pilot/l2r/contact_look_candidates.jpg`) :
+  - SDXL img2img + LoRA Pixar, forces 0,62 / 0,74 / 0,86 : garde la pose mais reste blanc/gris, perd
+    la fleur et Lumi ;
+  - SDXL + ControlNet canny (`diffusers/controlnet-canny-sdxl-1.0`) + LoRA Pixar, échelles 0,75 / 0,55 / 0,90 :
+    garde la géométrie de l'image 1 (robot, fleur, Lumi, butte de mousse) avec un look fini, mais néon/glow ;
+  - **retenu** : ControlNet, échelle 0,55, seed 6166 → `l2r/p01_look.png` (552 846 o).
+- Temps Colab : 16,2 min en tout (téléchargement Blender 28 s + playblast 12 min + chargement SDXL et
+  3 img2img ~2,5 min) ; 2e passe ControlNet ~5 min (téléchargement du ControlNet + 3 images).
+- Limites : le restyle SDXL + LoRA Pixar tire vers le néon (pas encore la lumière dorée islandboyjuju) ;
+  l'effet de l'image d'apparence sur les couleurs du clip L2R reste à vérifier.
+- Runtime Colab supprimé après récupération ; résultats dans le dataset, code sur GitHub.
