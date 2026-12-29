@@ -1,8 +1,8 @@
 # Kibo — mini-série 3D verticale (9:16) — « Les Fables de Kibo »
 
 **Kibo**, un bébé robot dans un univers technologique et féerique ; **Lumi**, fée-luciole.
-Chaque épisode est une **fable avec sa morale**, en **1 min 05 s (65,00 s = 1560 images à 24 i/s)**, vertical 9:16, **sans parole, sans voix, sans texte** : tout se comprend par les émotions et la musique.
-**Aucun carton titre.** Les 3 premières secondes montrent Kibo dans un petit moment sans rapport avec l'histoire, puis un **événement inattendu** lance la suite (recette islandboyjuju). Seul texte à l'écran : la morale finale (≤ 8 mots) sur la fin du dernier plan.
+Chaque épisode est une **fable avec sa morale**, en **1 min 05 s (65,00 s = 1560 images à 24 i/s)**, vertical 9:16, **sans parole ni voix** : tout se comprend par les émotions et la musique.
+**Aucun carton titre.** Les 3 premières secondes montrent Kibo dans un petit moment sans rapport avec l'événement qui suit, puis un **événement inattendu** lance l'histoire (recette islandboyjuju). Aucun texte pendant l'histoire ; seul texte à l'écran : la morale finale (≤ 8 mots), sur la fin du dernier plan.
 
 ## Où est quoi
 
