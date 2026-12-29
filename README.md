@@ -1,8 +1,8 @@
-# Kibo — mini-série 3D verticale (9:16)
+# Kibo — mini-série 3D verticale (9:16) — « Les Fables de Kibo »
 
 **Kibo**, un bébé robot dans un univers technologique et féerique ; sa meilleure amie **Lumi**, fée-luciole.
-Mini-épisodes de **1 min 05 s (65,00 s = 1560 images à 24 i/s)**, format vertical 9:16, **sans paroles ni texte à l'écran**.
-Style : la recette **islandboyjuju** — drôle, émouvant, suspense, attachant (accroche dès la 1re seconde, petit en danger, gag de respiration, payoff émotionnel, cliffhanger « PART 1 »).
+Chaque épisode est une **fable avec sa morale**, en **1 min 05 s (65,00 s = 1560 images à 24 i/s)**, vertical 9:16, sans paroles.
+**Aucun carton titre.** Les 3 premières secondes montrent Kibo dans un petit gag sans rapport avec l'histoire, puis un **événement inattendu** lance la suite (recette islandboyjuju). Seul texte à l'écran : la morale finale (≤ 8 mots) sur la fin du dernier plan.
 
 ## Où est quoi
 
@@ -14,12 +14,12 @@ Style : la recette **islandboyjuju** — drôle, émouvant, suspense, attachant 
 | Kaggle `icomlab/kibo-pilot` | noyau prêt pour l'étape production (exécute `pipeline/kaggle_pilot.py`) |
 
 `docs/` dans le dataset :
-- `SCENARIO_EP01.md` — épisode 1 « Il a voulu réparer un boulon cassé… et il a éclos. » : recette appliquée, 5 idées d'épisodes, scénario en 4 temps, script des 16 plans (image de départ / action et caméra / image de fin / son), publication ;
+- `SCENARIO_EP01.md` — fable du jour de l'an « Il voulait tout emmener dans la nouvelle année… et il s'est mis à couler ! » : recette appliquée, fable, morale « Lâche hier pour attraper demain. », variantes de morale, 2 autres pistes, script des 16 plans (image de départ / action et caméra / image de fin / son), publication ;
 - `BRIEF_SCENARIO.md` — brief envoyé à Antigravity CLI (Gemini Helium High) ;
 - `REFERENCE_ISLANDBOYJUJU.md` — format et recette d'islandboyjuju, exemples viraux, sources.
 
 ## État (29/12/2026)
 
-- **Étape 1 — scénario : fait**, en attente de validation.
+- **Étape 1 — scénario : fable du jour de l'an livrée**, en attente de validation.
 - Étape suivante (après validation) : images clés Flow → playblast Blender → LTX-2.5 Layout-to-Render, plan par plan ; `jobs.json` et médias seront alors ajoutés au dataset.
-- Les essais précédents (format « fables » de 30 s, « Réveillon du jour de l'an », plan 1) sont abandonnés et retirés du dataset.
+- Les essais précédents (format « fables » de 30 s, « Étoile de Minuit », scénario boulon-œuf « Rivet ») sont abandonnés et retirés du dataset.
